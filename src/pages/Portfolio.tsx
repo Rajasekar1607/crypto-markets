@@ -95,8 +95,8 @@ const Portfolio: React.FC = () => {
     const enhancedTotalValue = enhancedItems.reduce((sum, item) => sum + item.currentValue, 0);
     const enhancedTotalWithCash = enhancedTotalValue + usdBalance;
     const enhancedTotalPnl = enhancedItems.reduce((sum, item) => sum + item.pnl, 0);
-    const enhancedTotalPnlPct = enhancedTotalValue > 0 
-        ? (enhancedTotalPnl / (enhancedTotalValue - enhancedTotalPnl)) * 100 
+    const enhancedTotalPnlPct = enhancedTotalValue > 0
+        ? (enhancedTotalPnl / (enhancedTotalValue - enhancedTotalPnl)) * 100
         : 0;
 
     const pieData = [
@@ -448,7 +448,7 @@ const Portfolio: React.FC = () => {
                             const pnlAmount = item.pnl;
                             const pnlPct = item.pnlPct;
                             const isPositive = pnlAmount >= 0;
-                            
+
                             return (
                                 <div
                                     key={item.coinId}
@@ -536,7 +536,7 @@ const Portfolio: React.FC = () => {
                                                 fontFamily: 'JetBrains Mono, monospace',
                                             }}
                                         >
-                                           ${(item.avgBuy ?? 0).toFixed(2)}
+                                            {`$${((item as any).avgBuy ?? 0).toFixed(2)}`}
                                         </div>
                                     </div>
 

@@ -8,10 +8,7 @@ export interface Coin {
   volume24h: number;
   icon: string;
   color: string;
-  chartData: {
-    time: string;
-    price: number;
-  }[];
+  chartData: { time: string; price: number }[];
   high24h: number;
   low24h: number;
   circulatingSupply: number;

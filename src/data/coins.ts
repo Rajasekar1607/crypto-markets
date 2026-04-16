@@ -1,19 +1,15 @@
 import type { Coin } from '../types';
 
-const generateChart = (
+const gc = (
   base: number,
-  points = 20
+  pts = 24
 ): { time: string; price: number }[] =>
-  Array.from({ length: points }, (_, i) => ({
+  Array.from({ length: pts }, (_, i) => ({
     time: `${i + 1}h`,
     price: parseFloat(
       (
         base +
-        (Math.random() - 0.48) *
-          base *
-          0.06 *
-          i *
-          0.15
+        (Math.random() - 0.48) * base * 0.055 * i * 0.12
       ).toFixed(2)
     ),
   }));
@@ -33,9 +29,10 @@ export const coins: Coin[] = [
     icon: '₿',
     color: '#F7931A',
     description:
-      'Bitcoin is the first decentralized digital currency, operating on a peer-to-peer network without a central authority. It enables instant payments anywhere in the world.',
-    chartData: generateChart(67420),
+      'Bitcoin is the first decentralized digital currency, operating on a peer-to-peer network without a central authority.',
+    chartData: gc(67420),
   },
+
   {
     id: 'ethereum',
     name: 'Ethereum',
@@ -50,9 +47,10 @@ export const coins: Coin[] = [
     icon: 'Ξ',
     color: '#627EEA',
     description:
-      'Ethereum is a decentralized platform enabling smart contracts and decentralized applications (dApps) to run without any downtime, fraud, or third-party interference.',
-    chartData: generateChart(3540),
+      'Ethereum is a decentralized platform enabling smart contracts and dApps to run without downtime, fraud, or third-party interference.',
+    chartData: gc(3540),
   },
+
   {
     id: 'solana',
     name: 'Solana',
@@ -67,9 +65,10 @@ export const coins: Coin[] = [
     icon: '◎',
     color: '#9945FF',
     description:
-      'Solana is a high-performance blockchain supporting fast, secure, scalable decentralized apps and crypto-currencies with sub-second finality and low fees.',
-    chartData: generateChart(182),
+      'Solana is a high-performance blockchain supporting fast, secure, scalable dApps with sub-second finality and low fees.',
+    chartData: gc(182),
   },
+
   {
     id: 'binancecoin',
     name: 'BNB',
@@ -84,9 +83,10 @@ export const coins: Coin[] = [
     icon: 'B',
     color: '#F3BA2F',
     description:
-      'BNB is the native cryptocurrency of the BNB Chain ecosystem, used for trading fees, staking, and governance within Binance and its decentralized exchange.',
-    chartData: generateChart(598),
+      'BNB is the native cryptocurrency of the BNB Chain ecosystem used for trading fees, staking, and governance.',
+    chartData: gc(598),
   },
+
   {
     id: 'xrp',
     name: 'XRP',
@@ -101,9 +101,10 @@ export const coins: Coin[] = [
     icon: 'X',
     color: '#00AAE4',
     description:
-      'XRP is a digital asset built for payments, enabling financial institutions to move money globally with speed, reliability, and at minimal cost.',
-    chartData: generateChart(0.62),
+      'XRP enables financial institutions to move money globally with speed, reliability, and at minimal cost.',
+    chartData: gc(0.62),
   },
+
   {
     id: 'cardano',
     name: 'Cardano',
@@ -118,9 +119,10 @@ export const coins: Coin[] = [
     icon: '₳',
     color: '#0033AD',
     description:
-      'Cardano is a proof-of-stake blockchain platform founded on peer-reviewed research and developed through evidence-based methods for smart contracts and DApps.',
-    chartData: generateChart(0.45),
+      'Cardano is a proof-of-stake blockchain platform founded on peer-reviewed research for smart contracts and DApps.',
+    chartData: gc(0.45),
   },
+
   {
     id: 'dogecoin',
     name: 'Dogecoin',
@@ -135,9 +137,10 @@ export const coins: Coin[] = [
     icon: 'Ð',
     color: '#C2A633',
     description:
-      'Dogecoin started as a meme but evolved into a widely used cryptocurrency known for its low fees, active community, and fast transaction confirmation times.',
-    chartData: generateChart(0.17),
+      'Dogecoin started as a meme but evolved into a widely-used cryptocurrency known for low fees and fast confirmation times.',
+    chartData: gc(0.17),
   },
+
   {
     id: 'polkadot',
     name: 'Polkadot',
@@ -152,9 +155,10 @@ export const coins: Coin[] = [
     icon: '●',
     color: '#E6007A',
     description:
-      'Polkadot enables cross-blockchain transfers of any type of data, connecting multiple specialized blockchains into one unified network for maximum interoperability.',
-    chartData: generateChart(8.2),
+      'Polkadot enables cross-blockchain transfers connecting multiple specialized blockchains into one unified network.',
+    chartData: gc(8.2),
   },
+
   {
     id: 'avalanche',
     name: 'Avalanche',
@@ -169,9 +173,10 @@ export const coins: Coin[] = [
     icon: 'A',
     color: '#E84142',
     description:
-      'Avalanche is a smart contracts platform offering near-instant finality. Its unique consensus protocol enables thousands of validators to participate simultaneously.',
-    chartData: generateChart(39),
+      'Avalanche offers near-instant finality with a unique consensus protocol enabling thousands of validators simultaneously.',
+    chartData: gc(39),
   },
+
   {
     id: 'chainlink',
     name: 'Chainlink',
@@ -186,7 +191,7 @@ export const coins: Coin[] = [
     icon: '⬡',
     color: '#2A5ADA',
     description:
-      'Chainlink is a decentralized oracle network that provides real-world data to smart contracts on the blockchain, enabling external connectivity for blockchain ecosystems.',
-    chartData: generateChart(17),
+      'Chainlink is a decentralized oracle network providing real-world data to smart contracts on the blockchain.',
+    chartData: gc(17),
   },
 ];

@@ -1,67 +1,127 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { Coin } from '../types';
-import {
-  LineChart,
-  Line,
-  ResponsiveContainer,
-} from 'recharts';
 
-interface CoinCardProps {
-  coin: Coin;
+import { useTheme } from '../context/ThemeContext';
+import { useCurrency } from '../context/CurrencyContext';
+import type { LiveCoin } from '../hooks/useLivePrice';
+
+import { LineChart, Line, ResponsiveContainer } from 'recharts';
+
+/* ───────────────────────── TYPES ───────────────────────── */
+
+interface Props {
+  coin: LiveCoin;
   rank: number;
+  watchlist: string[];
+  onToggleWatch: (id: string) => void;
 }
 
-const formatNum = (n: number): string => {
-  if (n >= 1e12) return `$${(n / 1e12).toFixed(2)}T`;
-  if (n >= 1e9) return `$${(n / 1e9).toFixed(2)}B`;
-  if (n >= 1e6) return `$${(n / 1e6).toFixed(2)}M`;
-  return `$${n.toFixed(2)}`;
+/* ───────────────────────── HELPERS ───────────────────────── */
+
+const fmt = (n: number) =>
+  n >= 1e12
+    ? `$${(n / 1e12).toFixed(2)}T`
+    : n >= 1e9
+    ? `$${(n / 1e9).toFixed(2)}B`
+    : `$${(n / 1e6).toFixed(2)}M`;
+
+/* ───────────────────────── AI SIGNALS ───────────────────────── */
+
+const AI_SIGNALS: Record<
+  string,
+  { signal: string; color: string; icon: string }
+> = {
+  buy: { signal: 'BUY', color: '#00d4aa', icon: '↑' },
+  sell: { signal: 'SELL', color: '#ff4d6a', icon: '↓' },
+  hold: { signal: 'HOLD', color: '#fbbf24', icon: '→' },
 };
 
-const CoinCard: React.FC<CoinCardProps> = ({
+/* ───────────────────────── COMPONENT ───────────────────────── */
+
+const CoinCard: React.FC<Props> = ({
   coin,
   rank,
+  watchlist,
+  onToggleWatch,
 }) => {
   const navigate = useNavigate();
+  const { colors } = useTheme();
+  useCurrency();
+
+  const [hovered, setHovered] = useState(false);
+
   const isPositive = coin.change24h >= 0;
+  const isWatched = watchlist.includes(coin.id);
+
+  const aiKey =
+    coin.change24h > 2
+      ? 'buy'
+      : coin.change24h < -1
+      ? 'sell'
+      : 'hold';
+
+  const ai = AI_SIGNALS[aiKey];
 
   return (
     <div
       onClick={() => navigate(`/coin/${coin.id}`)}
-      style={styles.card}
-      onMouseEnter={(e) => {
-        const el = e.currentTarget as HTMLDivElement;
-        el.style.background = '#141c2e';
-        el.style.borderColor =
-          'rgba(0,144,255,0.3)';
-        el.style.transform = 'translateY(-2px)';
-      }}
-      onMouseLeave={(e) => {
-        const el = e.currentTarget as HTMLDivElement;
-        el.style.background = '#0f1520';
-        el.style.borderColor =
-          'rgba(255,255,255,0.06)';
-        el.style.transform = 'translateY(0)';
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        display: 'grid',
+        gridTemplateColumns:
+          '36px 220px 1fr 110px 1fr 1fr 130px 80px 70px',
+        alignItems: 'center',
+        gap: 14,
+        padding: '14px 22px',
+        background: hovered ? colors.bgCardHover : colors.bgCard,
+        border: `1px solid ${
+          hovered ? colors.borderAccent : colors.border
+        }`,
+        borderRadius: 12,
+        cursor: 'pointer',
+        transition: 'all 0.22s ease',
+        transform: hovered ? 'translateY(-1px)' : 'none',
+        boxShadow: hovered
+          ? '0 8px 32px rgba(0,0,0,0.3)'
+          : 'none',
+        animation: 'fadeUp 0.4s ease both',
       }}
     >
-      {/* Rank */}
-      <div style={styles.rank}>#{rank}</div>
+      {/* ───────── RANK ───────── */}
+      <div
+        style={{
+          color:
+            rank <= 3 ? colors.accentGold : colors.textMuted,
+          fontSize: 12,
+          fontWeight: 700,
+        }}
+      >
+        {rank <= 3
+          ? ['🥇', '🥈', '🥉'][rank - 1]
+          : `#${rank}`}
+      </div>
 
-      {/* Coin Info */}
-      <div style={styles.coinInfo}>
+      {/* ───────── COIN INFO ───────── */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <div
           style={{
-            ...styles.iconCircle,
-            background: coin.color + '22',
-            border: `1px solid ${coin.color}44`,
+            width: 40,
+            height: 40,
+            borderRadius: '50%',
+            background: coin.color + '18',
+            border: `1.5px solid ${coin.color}40`,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            boxShadow: `0 0 12px ${coin.color}20`,
           }}
         >
           <span
             style={{
               color: coin.color,
-              fontSize: 18,
-              fontWeight: 700,
+              fontSize: 16,
+              fontWeight: 900,
             }}
           >
             {coin.icon}
@@ -69,34 +129,59 @@ const CoinCard: React.FC<CoinCardProps> = ({
         </div>
 
         <div>
-          <div style={styles.coinName}>
+          <div
+            style={{
+              fontSize: 14,
+              fontWeight: 700,
+              color: colors.textPrimary,
+            }}
+          >
             {coin.name}
           </div>
-          <div style={styles.coinSymbol}>
+          <div
+            style={{
+              fontSize: 11,
+              color: colors.textSecondary,
+            }}
+          >
             {coin.symbol}
           </div>
         </div>
       </div>
 
-      {/* Price */}
-      <div style={styles.priceCol}>
-        <div style={styles.price} className="mono">
-          {coin.price >= 1
-            ? `$${coin.price.toLocaleString()}`
-            : `$${coin.price.toFixed(4)}`}
-        </div>
-      </div>
-
-      {/* 24h Change */}
+      {/* ───────── PRICE ───────── */}
       <div
         style={{
-          ...styles.changeBadge,
+          fontSize: 15,
+          fontWeight: 800,
+          fontFamily: 'JetBrains Mono, monospace',
+          color:
+            coin.flash === 'up'
+              ? '#00d4aa'
+              : coin.flash === 'down'
+              ? '#ff4d6a'
+              : colors.textPrimary,
+        }}
+      >
+        {coin.price >= 1
+          ? `$${coin.price.toLocaleString()}`
+          : `$${coin.price.toFixed(4)}`}
+      </div>
+
+      {/* ───────── 24H CHANGE ───────── */}
+      <div
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 4,
+          padding: '5px 11px',
+          borderRadius: 20,
+          fontSize: 12,
+          fontWeight: 700,
+          color: isPositive ? '#00d4aa' : '#ff4d6a',
           background: isPositive
             ? 'rgba(0,212,170,0.1)'
             : 'rgba(255,77,106,0.1)',
-          color: isPositive
-            ? '#00d4aa'
-            : '#ff4d6a',
           border: `1px solid ${
             isPositive
               ? 'rgba(0,212,170,0.2)'
@@ -108,38 +193,46 @@ const CoinCard: React.FC<CoinCardProps> = ({
         {Math.abs(coin.change24h).toFixed(2)}%
       </div>
 
-      {/* Market Cap */}
-      <div style={styles.metaCol}>
-        <div style={styles.metaValue}>
-          {formatNum(coin.marketCap)}
+      {/* ───────── MARKET CAP ───────── */}
+      <div style={{ textAlign: 'right' }}>
+        <div
+          style={{
+            fontSize: 13,
+            fontWeight: 600,
+            color: colors.textPrimary,
+          }}
+        >
+          {fmt(coin.marketCap)}
         </div>
-        <div style={styles.metaLabel}>
+        <div style={{ fontSize: 10, color: colors.textMuted }}>
           Market Cap
         </div>
       </div>
 
-      {/* Volume */}
-      <div style={styles.metaCol}>
-        <div style={styles.metaValue}>
-          {formatNum(coin.volume24h)}
+      {/* ───────── VOLUME ───────── */}
+      <div style={{ textAlign: 'right' }}>
+        <div
+          style={{
+            fontSize: 13,
+            fontWeight: 600,
+            color: colors.textPrimary,
+          }}
+        >
+          {fmt(coin.volume24h)}
         </div>
-        <div style={styles.metaLabel}>
+        <div style={{ fontSize: 10, color: colors.textMuted }}>
           24h Volume
         </div>
       </div>
 
-      {/* Mini Chart */}
-      <div style={styles.chartCol}>
-        <ResponsiveContainer width="100%" height={46}>
+      {/* ───────── SPARKLINE ───────── */}
+      <div style={{ width: 130, height: 44 }}>
+        <ResponsiveContainer width="100%" height="100%">
           <LineChart data={coin.chartData}>
             <Line
               type="monotone"
               dataKey="price"
-              stroke={
-                isPositive
-                  ? '#00d4aa'
-                  : '#ff4d6a'
-              }
+              stroke={isPositive ? '#00d4aa' : '#ff4d6a'}
               strokeWidth={2}
               dot={false}
             />
@@ -147,122 +240,46 @@ const CoinCard: React.FC<CoinCardProps> = ({
         </ResponsiveContainer>
       </div>
 
-      {/* CTA */}
-      <button
-        style={styles.tradeBtn}
-        onClick={(e) => {
-          e.stopPropagation();
-          navigate(`/coin/${coin.id}`);
+      {/* ───────── AI SIGNAL ───────── */}
+      <div
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 4,
+          padding: '4px 9px',
+          borderRadius: 6,
+          fontSize: 10,
+          fontWeight: 800,
+          color: ai.color,
+          background: `${ai.color}12`,
+          border: `1px solid ${ai.color}28`,
         }}
       >
-        Trade
+        {ai.icon} {ai.signal}
+      </div>
+
+      {/* ───────── WATCHLIST ───────── */}
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleWatch(coin.id);
+        }}
+        style={{
+          background: 'none',
+          border: 'none',
+          fontSize: 18,
+          cursor: 'pointer',
+          color: isWatched
+            ? colors.accentGold
+            : colors.textMuted,
+          transform: isWatched ? 'scale(1.15)' : 'scale(1)',
+          transition: 'all 0.2s',
+        }}
+      >
+        {isWatched ? '★' : '☆'}
       </button>
     </div>
   );
-};
-
-const styles: Record<string, React.CSSProperties> = {
-  card: {
-    display: 'grid',
-    gridTemplateColumns:
-      '40px 200px 1fr 100px 1fr 1fr 120px 80px',
-    alignItems: 'center',
-    gap: 16,
-    padding: '16px 24px',
-    background: '#0f1520',
-    border: '1px solid rgba(255,255,255,0.06)',
-    borderRadius: 12,
-    cursor: 'pointer',
-    transition: 'all 0.25s ease',
-    animation: 'fadeInUp 0.4s ease both',
-  },
-
-  rank: {
-    color: '#4a5568',
-    fontSize: 13,
-    fontWeight: 600,
-  },
-
-  coinInfo: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: 12,
-  },
-
-  iconCircle: {
-    width: 42,
-    height: 42,
-    borderRadius: '50%',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-
-  coinName: {
-    fontSize: 15,
-    fontWeight: 700,
-    color: '#f0f4ff',
-  },
-
-  coinSymbol: {
-    fontSize: 12,
-    color: '#8892a4',
-    marginTop: 2,
-    fontWeight: 500,
-  },
-
-  priceCol: {},
-
-  price: {
-    fontSize: 15,
-    fontWeight: 700,
-    color: '#f0f4ff',
-  },
-
-  changeBadge: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: '5px 12px',
-    borderRadius: 20,
-    fontSize: 13,
-    fontWeight: 700,
-    whiteSpace: 'nowrap',
-  },
-
-  metaCol: {
-    textAlign: 'right',
-  },
-
-  metaValue: {
-    fontSize: 13,
-    fontWeight: 600,
-    color: '#f0f4ff',
-  },
-
-  metaLabel: {
-    fontSize: 11,
-    color: '#4a5568',
-    marginTop: 2,
-  },
-
-  chartCol: {
-    width: 120,
-  },
-
-  tradeBtn: {
-    padding: '7px 16px',
-    background: 'rgba(0,144,255,0.1)',
-    border: '1px solid rgba(0,144,255,0.3)',
-    borderRadius: 8,
-    color: '#0090ff',
-    fontSize: 12,
-    fontWeight: 700,
-    cursor: 'pointer',
-    transition: 'all 0.2s',
-    whiteSpace: 'nowrap',
-  },
 };
 
 export default CoinCard;
